@@ -9,7 +9,6 @@
 // ter a mesma chave, a busca devolve enderecos candidatos e quem chama confere o email.
 
 const HashExtensivel = (() => {
-    'use strict';
 
     const CAPACIDADE = 4;
     const TAM_PAR = 8;
@@ -28,8 +27,7 @@ const HashExtensivel = (() => {
     }
 
     class Hash {
-        constructor(diretorio, cestos, registrar) {
-            this.registrar = registrar;
+        constructor(diretorio, cestos) {
             this.tocadosDir = [];
             this.tocadosCestos = [];
             if (diretorio && cestos) {
@@ -80,25 +78,19 @@ const HashExtensivel = (() => {
             this.tocadosCestos.push([endereco, endereco + TAM_CESTO]);
         }
 
-        // acha o cesto do email e descreve o caminho nos passos
+        // acha a posicao do diretorio e o cesto do email
         localizar(email) {
             const chave = hashCode(email);
             const p = this.profundidade();
             const i = chave & ((1 << p) - 1);
-            const cesto = this.lerCesto(this.ponteiro(i));
-            this.registrar(`Hash: hashCode("${email}") = ${chave}; os ${p} bit(s) finais são ${binario(i, p)} → posição ${i} do diretório → cesto ${cesto.endereco}.`);
-            return { chave, p, i, cesto };
+            return { chave, p, i, cesto: this.lerCesto(this.ponteiro(i)) };
         }
 
         buscar(email) {
             const { chave, i, cesto } = this.localizar(email);
             this.tocadosDir.push([4 + 4 * i, 8 + 4 * i]);
             this.tocadosCestos.push([cesto.endereco, cesto.endereco + TAM_CESTO]);
-            const candidatos = cesto.pares.filter(par => par.chave === chave).map(par => par.endereco);
-            this.registrar(candidatos.length
-                ? `Hash: chave ${chave} encontrada no cesto → endereço(s) ${candidatos.join(', ')} no arquivo.`
-                : `Hash: nenhum par com a chave ${chave} no cesto.`);
-            return candidatos;
+            return cesto.pares.filter(par => par.chave === chave).map(par => par.endereco);
         }
 
         inserir(email, enderecoRegistro) {
@@ -107,10 +99,9 @@ const HashExtensivel = (() => {
                 if (cesto.quantidade < CAPACIDADE) {
                     cesto.pares.push({ chave, endereco: enderecoRegistro });
                     this.gravarCesto(cesto.endereco, cesto.profundidadeLocal, cesto.pares);
-                    this.registrar(`Hash: par (${chave}, ${enderecoRegistro}) gravado no cesto ${cesto.endereco} (${cesto.pares.length}/${CAPACIDADE}).`);
                     return;
                 }
-                this.registrar(`Hash: o cesto ${cesto.endereco} está cheio e precisa ser dividido.`);
+                // cesto cheio: se a profundidade local ja e a global, o diretorio dobra antes da divisao
                 if (cesto.profundidadeLocal === p) this.duplicarDiretorio();
                 this.dividirCesto(cesto);
             }
@@ -123,7 +114,6 @@ const HashExtensivel = (() => {
             const ponteiros = this.diretorio.subarray(4);
             this.diretorio = Util.concatBytes(ByteStream.writeInt(p + 1), ponteiros, ponteiros);
             this.tocadosDir.push([0, this.diretorio.length]);
-            this.registrar(`Hash: profundidade local = global, então o diretório foi duplicado (p = ${p + 1}, ${2 ** (p + 1)} ponteiros).`);
         }
 
         // separa os pares pelo bit de posicao "profundidade local" da chave
@@ -132,20 +122,11 @@ const HashExtensivel = (() => {
             const bit = 1 << pl;
             const novo = this.cestos.length;
             this.cestos = Util.concatBytes(this.cestos, new Int8Array(TAM_CESTO));
-            const ficam = cesto.pares.filter(par => (par.chave & bit) === 0);
-            const vao = cesto.pares.filter(par => (par.chave & bit) !== 0);
-            this.gravarCesto(cesto.endereco, pl + 1, ficam);
-            this.gravarCesto(novo, pl + 1, vao);
-
-            const p = this.profundidade();
-            const mudaram = [];
-            for (let j = 0; j < 2 ** p; j++) {
-                if (this.ponteiro(j) === cesto.endereco && (j & bit) !== 0) {
-                    this.setPonteiro(j, novo);
-                    mudaram.push(binario(j, p));
-                }
+            this.gravarCesto(cesto.endereco, pl + 1, cesto.pares.filter(par => (par.chave & bit) === 0));
+            this.gravarCesto(novo, pl + 1, cesto.pares.filter(par => (par.chave & bit) !== 0));
+            for (let j = 0; j < 2 ** this.profundidade(); j++) {
+                if (this.ponteiro(j) === cesto.endereco && (j & bit) !== 0) this.setPonteiro(j, novo);
             }
-            this.registrar(`Hash: cesto ${cesto.endereco} dividido pelo bit ${pl} (profundidade local ${pl + 1}): ${ficam.length} par(es) ficaram e ${vao.length} foram para o novo cesto ${novo}; posições ${mudaram.join(', ')} apontam para ele.`);
         }
 
         // troca (ou remove, se novoEndereco for null) o par do email que aponta para enderecoRegistro
@@ -153,13 +134,8 @@ const HashExtensivel = (() => {
             const { chave, cesto } = this.localizar(email);
             const k = cesto.pares.findIndex(par => par.chave === chave && par.endereco === enderecoRegistro);
             if (k < 0) throw new Error('Índice inconsistente: par não encontrado na Tabela Hash.');
-            if (novoEndereco === null) {
-                cesto.pares.splice(k, 1);
-                this.registrar(`Hash: par (${chave}, ${enderecoRegistro}) removido do cesto ${cesto.endereco}.`);
-            } else {
-                cesto.pares[k].endereco = novoEndereco;
-                this.registrar(`Hash: endereço do par com chave ${chave} trocado de ${enderecoRegistro} para ${novoEndereco}.`);
-            }
+            if (novoEndereco === null) cesto.pares.splice(k, 1);
+            else cesto.pares[k].endereco = novoEndereco;
             this.gravarCesto(cesto.endereco, cesto.profundidadeLocal, cesto.pares);
         }
 
@@ -176,7 +152,6 @@ const HashExtensivel = (() => {
         }
     }
 
-    return { Hash, hashCode, binario, CAPACIDADE, TAM_PAR, TAM_CABECALHO_CESTO };
+    return { Hash, binario, CAPACIDADE, TAM_PAR, TAM_CABECALHO_CESTO };
 })();
 
-if (typeof module !== 'undefined') module.exports = HashExtensivel;
