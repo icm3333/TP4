@@ -35,7 +35,7 @@ Página web que mostra, byte a byte, as operações de inclusão, alteração, e
 
 ## Vídeo de demonstração
 
-O link do vídeo ainda está pendente nesta versão do relatório.
+[Assistir à demonstração do CRUD (1min29s)](https://www.youtube.com/watch?v=HhAc0pp62bY)
 
 ---
 
@@ -268,16 +268,16 @@ Nove dos dez respondentes concordaram que conseguiram distinguir os limites de u
 > **Sim.** A página implementa as quatro operações para a entidade do TP1 e exibe os arquivos de dados e de índice byte a byte.
 
 **2. Há um vídeo de até 5 minutos demonstrando o uso da visualização?**
-> **Pendente de confirmação.** O repositório ainda não apresenta o vídeo ou seu link.
+> **Sim.** A demonstração de 1min29s apresenta as quatro operações.
 
 **3. O trabalho foi criado apenas com HTML, CSS e JS?**
 > **Sim.** Não há frameworks nem bibliotecas externas além da `ByteStream.js`, que também é JavaScript. A página abre direto no navegador, sem servidor.
 
 **4. O relatório do trabalho foi entregue no APC?**
-> **Pendente de confirmação pelo grupo.**
+> **Não.** O envio pelo grupo está previsto.
 
 **5. O trabalho está completo e funcionando sem erros de execução?**
-> **Não quanto à entrega completa.** Falta confirmar o vídeo e a entrega no APC. Foram testadas a inclusão, a busca, a alteração no lugar e com mudança de endereço, a troca de email, o bloqueio de email duplicado, a exclusão, a divisão de cestos com duplicação do diretório, a persistência ao recarregar a página e a alternância HEX/DEC. Não foram observados erros de execução.
+> **Sim, quanto à aplicação.** Foram testadas a inclusão, a busca, a alteração no lugar e com mudança de endereço, a troca de email, o bloqueio de email duplicado, a exclusão, a divisão de cestos com duplicação do diretório, a persistência ao recarregar a página e a alternância HEX/DEC. Não foram observados erros de execução.
 
 **6. O trabalho é original e não a cópia de um trabalho de outro grupo?**
 > **Sim.** Não foi realizada cópia de trabalho de outro grupo.
