@@ -1,4 +1,4 @@
-# CRUD de Usuários em bytes — TP4 AEDS III
+# Visualização do CRUD em bytes — TP4 AEDS III
 
 Página web que mostra, byte a byte, as operações de inclusão, alteração, exclusão e busca de usuários em um arquivo, indexado por uma Tabela Hash Extensível. Projeto extensionista desenvolvido como quarto trabalho prático da disciplina de Algoritmos e Estruturas de Dados III — PUC Minas.
 
@@ -15,9 +15,27 @@ Página web que mostra, byte a byte, as operações de inclusão, alteração, e
 
 ---
 
+## Plano de atividades para o APC
+
+**Objetivos.** Permitir que os alunos acompanhem como a inclusão, a consulta, a alteração e a exclusão afetam os bytes de um arquivo armazenado no navegador. Demonstrar essas operações em uma captura de tela com narração, de até três minutos. Avaliar a utilidade e a usabilidade da página com pelo menos dez alunos de cursos de computação e apresentar os resultados no APC.
+
+**Público-alvo.** Alunos de cursos de informática, especialmente os que cursam AEDs III e precisam visualizar como registros e índices são organizados em arquivo.
+
+**Beneficiários diretos estimados.** Cerca de 35 alunos de Ciência da Computação, conforme a estimativa sugerida no plano. A avaliação registrada em 30/11/2026 reuniu dez respostas.
+
+| Atividade | Período previsto | Trabalho previsto |
+|---|---|---|
+| 1. Construção da visualização | 16/10/2026 a 17/11/2026 | Implementar as quatro operações e destacar os campos de cada registro no arquivo. |
+| 2. Avaliação de usabilidade | 18/11/2026 a 01/12/2026 | Aplicar o roteiro e recolher as avaliações de utilidade e usabilidade. |
+| 3. Elaboração do relatório | 02/12/2026 a 15/12/2026 | Consolidar os resultados, documentar a intervenção e entregar o relatório no APC. |
+
+**Resultados e observações para o APC.** Nas dez respostas, todos relataram concluir as quatro tarefas. Oito conseguiram incluir, consultar e excluir sem ajuda, considerando cada tarefa separadamente. Na alteração, seis concluíram sem ajuda e quatro precisaram de auxílio. Nove concordaram que conseguiram identificar os limites dos registros e sete concordaram que a visualização ajudou a compreender a lápide de exclusão. A partir desses resultados, propomos destacar o endereço anterior e o atual após a alteração e explicar o marcador de exclusão ao lado do registro.
+
+---
+
 ## Vídeo de demonstração
 
-**[preencher com o link do vídeo]**
+O link do vídeo ainda está pendente nesta versão do relatório.
 
 ---
 
@@ -106,7 +124,7 @@ O projeto usa apenas HTML, CSS e JavaScript, sem frameworks. Cada arquivo `.js` 
 
 Formulário e busca à esquerda; arquivo de dados e Tabela Hash Extensível à direita. Cada campo tem uma cor, e a legenda fica no topo de cada painel. Ao passar o mouse sobre um byte, aparecem a posição dele, o campo e o valor.
 
-![Tela inicial](docs/screenshots/01_tela_inicial.png)
+![Tela inicial](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/01_tela_inicial.png)
 
 ---
 
@@ -114,7 +132,7 @@ Formulário e busca à esquerda; arquivo de dados e Tabela Hash Extensível à d
 
 O novo registro é gravado no fim do arquivo, e o último id do cabeçalho é atualizado. Os bytes gravados na operação ficam com contorno amarelo. No índice, o par (chave, endereço) é inserido no cesto correspondente.
 
-![Inclusão de usuário](docs/screenshots/02_inclusao.png)
+![Inclusão de usuário](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/02_inclusao.png)
 
 ---
 
@@ -122,7 +140,7 @@ O novo registro é gravado no fim do arquivo, e o último id do cabeçalho é at
 
 A busca passa pela Tabela Hash Extensível e lê o registro direto pelo endereço, sem percorrer o arquivo. O resultado mostra o id, o nome e o endereço do registro, e os bytes lidos ficam destacados.
 
-![Busca por email](docs/screenshots/03_busca.png)
+![Busca por email](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/03_busca.png)
 
 ---
 
@@ -130,7 +148,7 @@ A busca passa pela Tabela Hash Extensível e lê o registro direto pelo endereç
 
 Os botões **Alterar** e **Excluir** ficam no título de cada registro. Na imagem, o nome ficou maior e os novos dados não cabiam no espaço do registro. Por isso o registro antigo foi marcado como excluído e o novo foi gravado no fim do arquivo, com o mesmo id.
 
-![Alteração de usuário](docs/screenshots/04_alteracao.png)
+![Alteração de usuário](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/04_alteracao.png)
 
 ---
 
@@ -138,7 +156,7 @@ Os botões **Alterar** e **Excluir** ficam no título de cada registro. Na image
 
 A inclusão é bloqueada quando o email já existe, e a página mostra uma mensagem de erro.
 
-![Email duplicado](docs/screenshots/05_email_duplicado.png)
+![Email duplicado](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/05_email_duplicado.png)
 
 ---
 
@@ -146,7 +164,7 @@ A inclusão é bloqueada quando o email já existe, e a página mostra uma mensa
 
 A exclusão é lógica: só o byte da lápide muda para `1`. O registro continua no arquivo, aparece riscado e o par correspondente é removido do cesto.
 
-![Exclusão de usuário](docs/screenshots/06_exclusao.png)
+![Exclusão de usuário](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/06_exclusao.png)
 
 ---
 
@@ -154,7 +172,7 @@ A exclusão é lógica: só o byte da lápide muda para `1`. O registro continua
 
 Depois de várias inclusões, o diretório cresceu para profundidade global 3 (8 ponteiros) e há 4 cestos. Cada caixa do diretório mostra os bits da posição e o cesto para onde aponta. As posições livres dos cestos aparecem em cinza.
 
-![Tabela Hash Extensível](docs/screenshots/07_hash_extensivel.png)
+![Tabela Hash Extensível](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/07_hash_extensivel.png)
 
 ---
 
@@ -162,7 +180,7 @@ Depois de várias inclusões, o diretório cresceu para profundidade global 3 (8
 
 O botão **HEX / DEC** alterna a exibição dos bytes entre hexadecimal sem sinal (`00` a `FF`) e decimal com sinal, como o `byte` do Java (`-128` a `127`).
 
-![Modo decimal](docs/screenshots/08_modo_decimal.png)
+![Modo decimal](https://raw.githubusercontent.com/icm3333/TP4/main/docs/screenshots/08_modo_decimal.png)
 
 ---
 
@@ -201,70 +219,66 @@ Antes do SHA-256, a resposta perde os acentos e passa para minúsculas. Assim, "
 
 ## Avaliação com usuários
 
-A avaliação de utilidade e usabilidade foi feita com **[preencher]** alunos que cursam ou já cursaram AEDs III.
+Em 30/11/2026, o formulário reunia 10 respostas. Nove respondentes declararam estar cursando AEDs III e um já havia cursado a disciplina. Todos se enquadraram no perfil solicitado. Cada pessoa registrou o resultado das quatro tarefas e avaliou oito afirmativas. O campo de comentário opcional recebeu zero respostas.
 
-### Roteiro de teste
+[Abrir a aplicação](https://icm3333.github.io/TP4/) · [Consultar o roteiro e o questionário](https://docs.google.com/forms/d/e/1FAIpQLSdYevwagZ_penjfKQ9ovn2iPfQjduc4lBc3bwQfZwbU4DIe4Q/viewform)
 
-1. Clique em **Carregar exemplos** e observe os registros criados no arquivo e os pares nos cestos da Tabela Hash.
-2. Cadastre um usuário com nome **Usuário Teste**, email `teste@email.com`, senha `teste123`, pergunta secreta "Qual a sua cor preferida?" e resposta "Azul". Localize o novo registro no fim do arquivo.
-3. Busque o email `teste@email.com` e confira o id e o endereço do registro.
-4. Tente cadastrar outro usuário com o mesmo email `teste@email.com` e observe a mensagem exibida.
-5. Altere o nome do usuário para **Usuário Teste com Nome Alterado**. Observe o que acontece com o registro antigo e onde fica o novo.
-6. Exclua o usuário e observe o byte da lápide.
-7. Use o botão **HEX / DEC** para alternar a forma de exibir os bytes.
+### Roteiro aplicado
 
-### Afirmativas
+1. Incluir Ana Lima com o e-mail `ana.lima@example.org`, a senha fictícia `Teste123`, a pergunta “Qual é a cor?” e a resposta “Azul”.
+2. Buscar o e-mail, conferir o nome e anotar o endereço indicado por `@`.
+3. Alterar o nome para Ana e salvar. Alterar novamente para Ana Lima Ferreira e comparar os endereços e os bytes destacados nas duas gravações.
+4. Excluir o cadastro, repetir a busca pelo e-mail e observar como o registro aparece no arquivo.
 
-Cada afirmativa foi respondida na escala Likert:
-1️⃣ Discordo totalmente 2️⃣ Discordo 3️⃣ Neutro 4️⃣ Concordo 5️⃣ Concordo totalmente
+### Realização das tarefas
 
-**Utilidade**
+| Tarefa | Concluí sem ajuda | Concluí com ajuda | Tentei e não concluí | Não tentei |
+|---|---:|---:|---:|---:|
+| Incluir | 8 | 2 | 0 | 0 |
+| Consultar | 8 | 2 | 0 | 0 |
+| Alterar | 6 | 4 | 0 | 0 |
+| Excluir | 8 | 2 | 0 | 0 |
 
-1. A visualização me ajudou a entender como os campos de um registro ficam organizados em bytes.
-2. Ficou claro para mim como a exclusão lógica (lápide) funciona.
-3. Ficou claro para mim por que um registro alterado às vezes muda de lugar no arquivo.
-4. A visualização me ajudou a entender como a Tabela Hash Extensível localiza um registro pelo email.
+### Utilidade e usabilidade
 
-**Usabilidade**
+Os itens 1 a 4 avaliam a utilidade para compreender o arquivo. Os itens 5 a 8 avaliam a usabilidade. A escala vai de 1 (discordo totalmente) a 5 (concordo totalmente), com 3 como resposta neutra. Cada coluna numérica mostra a quantidade de respostas naquela nota. A média de cada afirmativa corresponde à soma das dez notas dividida por dez.
 
-5. As funções principais (incluir, buscar, alterar e excluir) são fáceis de encontrar e usar.
-6. As cores e a legenda permitem identificar facilmente os registros e seus campos.
-7. As mensagens exibidas pelo sistema (de sucesso ou erro) são claras e úteis.
-8. A aplicação é intuitiva, mesmo para quem a usa pela primeira vez.
+| Item | Afirmativa do formulário | 1 | 2 | 3 | 4 | 5 | Média |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | As cores me ajudaram a identificar os bytes de cada campo. | 0 | 0 | 1 | 6 | 3 | 4,2 |
+| 2 | Consegui distinguir onde um registro começa e termina no arquivo. | 0 | 0 | 1 | 5 | 4 | 4,3 |
+| 3 | Comparar os endereços me ajudou a entender o que acontece quando um registro aumenta de tamanho. | 0 | 0 | 2 | 4 | 4 | 4,2 |
+| 4 | A visualização me ajudou a entender a função da lápide após a exclusão. | 0 | 0 | 3 | 3 | 4 | 4,1 |
+| 5 | Encontrei com facilidade o comando de que precisava em cada tarefa. | 0 | 0 | 2 | 5 | 3 | 4,1 |
+| 6 | Os rótulos dos campos deixaram claro quais dados eu deveria digitar. | 0 | 0 | 2 | 4 | 4 | 4,2 |
+| 7 | As mensagens da aplicação deixaram claro o resultado de cada operação. | 0 | 0 | 1 | 5 | 4 | 4,3 |
+| 8 | Consegui usar a aplicação pela primeira vez sem ajuda de outra pessoa. | 0 | 0 | 1 | 5 | 4 | 4,3 |
 
-### Resultados
+### Interpretação
 
-| Item | Afirmação resumida | Média das respostas |
-|---|---|---|
-| 1 | Organização dos campos em bytes | **[preencher]** |
-| 2 | Compreensão da exclusão lógica | **[preencher]** |
-| 3 | Compreensão da alteração no arquivo | **[preencher]** |
-| 4 | Compreensão da Tabela Hash Extensível | **[preencher]** |
-| 5 | Facilidade de uso das funções | **[preencher]** |
-| 6 | Clareza das cores e da legenda | **[preencher]** |
-| 7 | Clareza das mensagens | **[preencher]** |
-| 8 | Intuitividade | **[preencher]** |
+Os dez respondentes relataram ter concluído as quatro tarefas. A alteração exigiu ajuda em quatro dos dez casos, o dobro do registrado em cada uma das demais operações. Como essa tarefa envolvia duas edições e a comparação entre endereços, uma melhoria a testar é mostrar, após salvar, o endereço anterior e o atual lado a lado.
 
-**[preencher com o comentário sobre os resultados]**
+Nove dos dez respondentes concordaram que conseguiram distinguir os limites de um registro, e nove consideraram claras as mensagens da aplicação. A função da lápide teve sete avaliações favoráveis e três neutras. Uma explicação curta junto ao registro excluído poderia relacionar o byte da lápide ao resultado da busca pelo e-mail. Essas sugestões decorrem das respostas fechadas; os participantes não descreveram dificuldades em texto livre.
 
 ---
 
 ## Checklist do enunciado
 
 **1. A página web com a visualização interativa do CRUD de produtos foi criada?**
-> **Sim.** A página faz inclusão, alteração, exclusão e busca de usuários e mostra o arquivo de dados e o índice byte a byte.
+> **Não.** A página implementa as quatro operações para a entidade do TP1 e exibe os arquivos de dados e de índice byte a byte.
 
 **2. Há um vídeo de até 5 minutos demonstrando o uso da visualização?**
-> **Sim.**
+> **Pendente de confirmação.** O repositório ainda não apresenta o vídeo ou seu link.
 
 **3. O trabalho foi criado apenas com HTML, CSS e JS?**
 > **Sim.** Não há frameworks nem bibliotecas externas além da `ByteStream.js`, que também é JavaScript. A página abre direto no navegador, sem servidor.
 
 **4. O relatório do trabalho foi entregue no APC?**
-> **[preencher]**
+> **Pendente de confirmação pelo grupo.**
 
 **5. O trabalho está completo e funcionando sem erros de execução?**
-> **Sim.** Foram testadas a inclusão, a busca, a alteração no lugar e com mudança de endereço, a troca de email, o bloqueio de email duplicado, a exclusão, a divisão de cestos com duplicação do diretório, a persistência ao recarregar a página e a alternância HEX/DEC. Não foram observados erros de execução.
+> **Não quanto à entrega completa.** Falta confirmar o vídeo e a entrega no APC. Foram testadas a inclusão, a busca, a alteração no lugar e com mudança de endereço, a troca de email, o bloqueio de email duplicado, a exclusão, a divisão de cestos com duplicação do diretório, a persistência ao recarregar a página e a alternância HEX/DEC. Não foram observados erros de execução.
 
 **6. O trabalho é original e não a cópia de um trabalho de outro grupo?**
 > **Sim.** Não foi realizada cópia de trabalho de outro grupo.
+
