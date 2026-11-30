@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CRUD de Usuários em bytes · AED3</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+    <h1>CRUD de Usuários em um vetor de bytes</h1>
+    <p>
+        Visualização interativa de um arquivo de dados (com lápide e indicador de tamanho) indexado por uma
+        Tabela Hash Extensível. Os dados ficam no LocalStorage apenas como vetores de bytes.
+        <span class="mudo">Algoritmos e Estruturas de Dados III · PUC Minas</span>
+    </p>
+</header>
+
+<div id="mensagem" class="mensagem oculto" role="status" aria-live="polite"></div>
+
+<main class="layout">
+
+    <!-- controles -->
+    <section class="coluna-controles">
+
+        <div class="card">
+            <h2 id="titulo-form">Incluir usuário</h2>
+            <form id="form-usuario" autocomplete="off" novalidate>
+                <label>Nome completo
+                    <input id="f-nome" maxlength="100">
+                </label>
+                <label>Email
+                    <input id="f-email" type="email" maxlength="120">
+                </label>
+                <label>Senha
+                    <input id="f-senha" type="password" maxlength="100" autocomplete="new-password">
+                </label>
+                <label>Pergunta secreta
+                    <input id="f-pergunta" maxlength="150">
+                </label>
+                <label>Resposta secreta
+                    <input id="f-resposta" maxlength="100">
+                </label>
+                <p class="dica" id="dica-form">
+                    A senha e a resposta não são armazenadas: o arquivo guarda o hash SHA-256 de cada uma.
+                    A resposta é normalizada (sem acentos e em minúsculas) antes do hash.
+                </p>
+                <div class="botoes">
+                    <button type="submit" id="btn-salvar" class="primario">Incluir</button>
+                    <button type="button" id="btn-cancelar" class="oculto">Cancelar alteração</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Buscar por email</h2>
+            <form id="form-busca" class="linha" novalidate>
+                <input id="b-email" type="email" placeholder="email@exemplo.com">
+                <button type="submit" class="primario">Buscar</button>
+            </form>
+            <div id="resultado-busca"></div>
+        </div>
+
+        <div class="card">
+            <h2>Passos da última operação</h2>
+            <div id="passos"><p class="vazio">Nenhuma operação realizada ainda.</p></div>
+        </div>
+
+        <div class="card">
+            <h2>Demonstração</h2>
+            <div class="botoes">
+                <button type="button" id="btn-exemplos">Carregar exemplos</button>
+                <button type="button" id="btn-limpar" class="perigo">Apagar todos os arquivos</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- visualizacao -->
+    <section class="coluna-visual">
+
+        <div class="barra">
+            <div class="alternador" role="group" aria-label="Formato dos bytes">
+                <button type="button" id="modo-hex" class="ativo">HEX</button>
+                <button type="button" id="modo-dec">DEC</button>
+            </div>
+            <span class="mudo" id="explica-modo">Hexadecimal sem sinal (00 a FF)</span>
+            <div id="tamanhos" class="tamanhos"></div>
+        </div>
+
+        <div class="card">
+            <h2>Arquivo de dados <code>usuarios.db</code></h2>
+            <div class="legenda">
+                <span><i class="sw c-cab"></i>cabeçalho (último ID)</span>
+                <span><i class="sw c-lapide"></i>lápide</span>
+                <span><i class="sw c-tam"></i>tamanho</span>
+                <span><i class="sw c-id"></i>idUsuario</span>
+                <span><i class="sw c-nome"></i>nome</span>
+                <span><i class="sw c-email"></i>email</span>
+                <span><i class="sw c-hsenha"></i>hashSenha</span>
+                <span><i class="sw c-pergunta"></i>perguntaSecreta</span>
+                <span><i class="sw c-hresp"></i>hashRespostaSecreta</span>
+                <span><i class="sw c-livre"></i>espaço sem uso</span>
+                <span><i class="sw c-nome pref"></i>comprimento da String (2 bytes)</span>
+                <span><i class="sw destaque-sw"></i>bytes da última operação</span>
+            </div>
+            <p class="dica">Passe o mouse sobre um byte para ver a posição, o campo e o valor. Abaixo de cada byte de texto aparece o caractere ASCII correspondente.</p>
+            <div id="vis-arquivo"></div>
+        </div>
+
+        <div class="card">
+            <h2>Registros válidos <span class="mudo">(decodificados do vetor de bytes)</span></h2>
+            <div id="tabela"></div>
+        </div>
+
+        <div class="card">
+            <h2>Índice indireto: Tabela Hash Extensível <span class="mudo">(email → endereço)</span></h2>
+            <p class="dica">
+                Chave = <code>hashCode(email)</code> (igual ao <code>String.hashCode()</code> do Java).
+                A posição no diretório são os <i>p</i> bits menos significativos da chave.
+                Cada cesto guarda até 4 pares (chave, endereço do registro no arquivo).
+            </p>
+            <div class="legenda">
+                <span><i class="sw c-pglobal"></i>profundidade global</span>
+                <span><i class="sw c-ptr"></i>ponteiro para cesto</span>
+                <span><i class="sw c-plocal"></i>profundidade local</span>
+                <span><i class="sw c-qtd"></i>quantidade de pares</span>
+                <span><i class="sw c-chave"></i>chave</span>
+                <span><i class="sw c-endreg"></i>endereço no arquivo</span>
+                <span><i class="sw c-vazio"></i>posição livre</span>
+            </div>
+            <h3>Diretório <code>usuarios.hash.diretorio</code></h3>
+            <div id="vis-diretorio"></div>
+            <h3>Cestos <code>usuarios.hash.cestos</code></h3>
+            <div id="vis-cestos"></div>
+        </div>
+    </section>
+</main>
+
+<script src="KutovaConversoes/ByteStream.js"></script>
+<script src="js/util.js"></script>
+<script src="js/arquivo.js"></script>
+<script src="js/hash.js"></script>
+<script src="js/crud.js"></script>
+<script src="js/visual.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
