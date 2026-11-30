@@ -265,7 +265,7 @@ Nove dos dez respondentes concordaram que conseguiram distinguir os limites de u
 ## Checklist do enunciado
 
 **1. A página web com a visualização interativa do CRUD de produtos foi criada?**
-> **Não.** A página implementa as quatro operações para a entidade do TP1 e exibe os arquivos de dados e de índice byte a byte.
+> **Sim.** A página implementa as quatro operações para a entidade do TP1 e exibe os arquivos de dados e de índice byte a byte.
 
 **2. Há um vídeo de até 5 minutos demonstrando o uso da visualização?**
 > **Pendente de confirmação.** O repositório ainda não apresenta o vídeo ou seu link.
