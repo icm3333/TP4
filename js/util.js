@@ -1,7 +1,6 @@
 // util.js - funcoes auxiliares
 
 const Util = (() => {
-    'use strict';
 
     // junta varios Int8Array em um so
     function concatBytes(...arrays) {
@@ -19,17 +18,8 @@ const Util = (() => {
         return (b & 0xff).toString(16).toUpperCase().padStart(2, '0');
     }
 
-    // caractere ascii imprimivel do byte, ou '' se nao for imprimivel
-    function caractere(b) {
-        const u = b & 0xff;
-        return u >= 32 && u < 127 ? String.fromCharCode(u) : '';
-    }
-
     // hash SHA-256 do texto, em hexadecimal
     async function sha256Hex(texto) {
-        if (!globalThis.crypto?.subtle) {
-            throw new Error('crypto.subtle não está disponível neste navegador.');
-        }
         const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
         return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
     }
@@ -48,13 +38,10 @@ const Util = (() => {
         return JSON.stringify(Array.from(bytes));
     }
 
+    // se a chave nao existir no LocalStorage, texto e null e o retorno tambem
     function textoParaBytes(texto) {
-        try {
-            const arr = JSON.parse(texto);
-            return Array.isArray(arr) ? Int8Array.from(arr) : null;
-        } catch {
-            return null;
-        }
+        const arr = JSON.parse(texto);
+        return arr && Int8Array.from(arr);
     }
 
     function escapeHtml(s) {
@@ -66,7 +53,6 @@ const Util = (() => {
             .replace(/'/g, '&#39;');
     }
 
-    return { concatBytes, hex, caractere, sha256Hex, normalizar, normalizarEmail, bytesParaTexto, textoParaBytes, escapeHtml };
+    return { concatBytes, hex, sha256Hex, normalizar, normalizarEmail, bytesParaTexto, textoParaBytes, escapeHtml };
 })();
 
-if (typeof module !== 'undefined') module.exports = Util;

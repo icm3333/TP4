@@ -8,7 +8,6 @@
 // do registro, sao gravados no lugar; senao, o registro antigo e excluido e o novo vai para o fim.
 
 const Arquivo = (() => {
-    'use strict';
 
     const TAM_CABECALHO = 4;
     const TAM_PREFIXO = 3; // lapide (1) + tamanho (2)
@@ -35,9 +34,8 @@ const Arquivo = (() => {
     }
 
     class ArquivoDados {
-        constructor(bytes, registrar) {
+        constructor(bytes) {
             this.bytes = bytes && bytes.length >= TAM_CABECALHO ? bytes : ByteStream.writeInt(0);
-            this.registrar = registrar;
             this.tocados = []; // intervalos [inicio, fim) usados na ultima operacao
         }
 
@@ -53,7 +51,6 @@ const Arquivo = (() => {
             const id = this.ultimoId() + 1;
             this.bytes.set(ByteStream.writeInt(id), 0);
             this.tocados.push([0, TAM_CABECALHO]);
-            this.registrar(`Arquivo: cabeçalho atualizado, último ID = ${id}.`);
             const usuario = { ...dados, idUsuario: id };
             return { usuario, endereco: this.anexar(serializar(usuario)) };
         }
@@ -64,7 +61,6 @@ const Arquivo = (() => {
             const registro = Util.concatBytes(ByteStream.writeByte(VALIDO), ByteStream.writeShort(dados.length), dados);
             this.bytes = Util.concatBytes(this.bytes, registro);
             this.tocados.push([endereco, this.bytes.length]);
-            this.registrar(`Arquivo: registro de ${registro.length} bytes (lápide 1 + tamanho 2 + dados ${dados.length}) gravado no fim, endereço ${endereco}.`);
             return endereco;
         }
 
@@ -84,9 +80,8 @@ const Arquivo = (() => {
         }
 
         excluir(endereco) {
-            this.bytes[endereco] = EXCLUIDO;
+            this.bytes.set(ByteStream.writeByte(EXCLUIDO), endereco);
             this.tocados.push([endereco, endereco + 1]);
-            this.registrar(`Arquivo: lápide do registro ${endereco} marcada como excluída.`);
         }
 
         // retorna o endereco final do registro e se ele mudou de lugar
@@ -94,7 +89,6 @@ const Arquivo = (() => {
             const dados = serializar(usuario);
             const tamanho = this.tamanho(endereco);
             if (dados.length > tamanho) {
-                this.registrar(`Arquivo: os novos dados (${dados.length} bytes) não cabem no registro (${tamanho} bytes).`);
                 this.excluir(endereco);
                 return { endereco: this.anexar(dados), moveu: true };
             }
@@ -102,7 +96,6 @@ const Arquivo = (() => {
             this.bytes.set(dados, inicio);
             this.bytes.fill(0, inicio + dados.length, inicio + tamanho); // zera a sobra
             this.tocados.push([inicio, inicio + tamanho]);
-            this.registrar(`Arquivo: os novos dados (${dados.length} bytes) cabem no registro (${tamanho} bytes) e foram gravados no mesmo endereço ${endereco}.`);
             return { endereco, moveu: false };
         }
 
@@ -116,7 +109,6 @@ const Arquivo = (() => {
         }
     }
 
-    return { ArquivoDados, TAM_CABECALHO, TAM_PREFIXO };
+    return { ArquivoDados };
 })();
 
-if (typeof module !== 'undefined') module.exports = Arquivo;

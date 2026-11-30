@@ -1,123 +1,113 @@
 // visual.js - desenha os vetores de bytes como grades coloridas
 
 const Visual = (() => {
-    'use strict';
 
     const esc = Util.escapeHtml;
     let modo = 'hex';
 
-    const CAMPOS = {
-        idUsuario: ['idUsuario (int)', 'c-id'],
-        nome: ['nome (String)', 'c-nome'],
-        email: ['email (String)', 'c-email'],
-        hashSenha: ['hashSenha (String)', 'c-hsenha'],
-        perguntaSecreta: ['perguntaSecreta (String)', 'c-pergunta'],
-        hashRespostaSecreta: ['hashRespostaSecreta (String)', 'c-hresp'],
+    const CLASSES = {
+        idUsuario: 'c-id',
+        nome: 'c-nome',
+        email: 'c-email',
+        hashSenha: 'c-hsenha',
+        perguntaSecreta: 'c-pergunta',
+        hashRespostaSecreta: 'c-hresp',
     };
 
     function setModo(m) {
         modo = m;
     }
 
-    const encurtar = (s, max) => (s.length > max ? s.slice(0, max) + '…' : s);
+    // caractere ascii imprimivel do byte, ou '' se nao for imprimivel
+    function caractere(b) {
+        const u = b & 0xff;
+        return u >= 32 && u < 127 ? String.fromCharCode(u) : '';
+    }
 
-    // celulas dos bytes [inicio, fim); comTexto mostra o caractere ascii abaixo de cada byte
+    // celulas dos bytes [inicio, fim); comTexto mostra o caractere abaixo de cada byte
     function celulas(bytes, inicio, fim, classe, titulo, tocados, comTexto = false) {
         let html = '';
         for (let o = inicio; o < fim; o++) {
             const b = bytes[o];
             const destaque = tocados.some(([i, f]) => o >= i && o < f) ? ' destaque' : '';
             html +=
-                `<span class="b ${classe}${destaque}" title="Byte ${o} · ${esc(titulo)}">` +
+                `<span class="b ${classe}${destaque}" title="byte ${o} · ${esc(titulo)}">` +
                 `<span class="v">${modo === 'hex' ? Util.hex(b) : b}</span>` +
-                `<span class="r">${comTexto ? esc(Util.caractere(b)) : ''}</span></span>`;
+                `<span class="r">${comTexto ? esc(caractere(b)) : ''}</span></span>`;
         }
         return html;
     }
 
-    function bloco(titulo, conteudo, classe = '') {
-        return `<div class="bloco ${classe}"><div class="bloco-titulo">${titulo}</div>${conteudo}</div>`;
+    function bloco(titulo, bytesHtml, classe = '') {
+        return `<div class="bloco ${classe}"><div class="titulo">${titulo}</div><div class="bytes">${bytesHtml}</div></div>`;
+    }
+
+    function botoes(email) {
+        return (
+            `<span class="acoes"><button type="button" data-acao="editar" data-email="${esc(email)}">Alterar</button>` +
+            `<button type="button" class="perigo" data-acao="excluir" data-email="${esc(email)}">Excluir</button></span>`
+        );
     }
 
     function renderArquivo(el, arquivo, registros) {
         const { bytes, tocados } = arquivo;
         const id = arquivo.ultimoId();
-        let html = bloco(
-            `<b>Cabeçalho</b> · bytes 0–3 · último ID usado = ${id}`,
-            `<div class="bytes">${celulas(bytes, 0, 4, 'c-cab', `Cabeçalho: último ID = ${id}`, tocados)}</div>`,
-        );
+        let html = bloco(`<b>Cabeçalho</b> · último id = ${id}`, celulas(bytes, 0, 4, 'c-cab', `último id = ${id}`, tocados));
 
-        if (registros.length === 0) {
-            html += '<p class="vazio">Nenhum registro no arquivo. Inclua um usuário ou carregue os exemplos.</p>';
-        }
+        if (registros.length === 0) html += '<p class="vazio">Arquivo vazio.</p>';
 
         for (const reg of registros) {
             const { endereco: e, usuario: u } = reg;
-            const situacao = reg.excluido ? 'excluído' : 'válido';
-            let cel = celulas(bytes, e, e + 1, 'c-lapide', `Lápide = ${bytes[e]} (${situacao})`, tocados);
-            cel += celulas(bytes, e + 1, e + 3, 'c-tam', `Tamanho dos dados = ${reg.tamanho} bytes`, tocados);
+            let cel = celulas(bytes, e, e + 1, 'c-lapide', reg.excluido ? 'excluído' : 'válido', tocados);
+            cel += celulas(bytes, e + 1, e + 3, 'c-tam', `tamanho = ${reg.tamanho}`, tocados);
             for (const campo of reg.campos) {
-                const [rotulo, classe] = CAMPOS[campo.nome];
-                const valor = u[campo.nome];
+                const classe = CLASSES[campo.nome];
+                const titulo = `${campo.nome} = ${u[campo.nome]}`;
                 if (campo.texto) {
-                    cel += celulas(bytes, campo.inicio, campo.inicio + 2, `${classe} pref`, `${rotulo}: comprimento = ${campo.fim - campo.inicio - 2} bytes`, tocados);
-                    cel += celulas(bytes, campo.inicio + 2, campo.fim, classe, `${rotulo} = "${encurtar(valor, 70)}"`, tocados, true);
+                    // os 2 primeiros bytes da String guardam o comprimento
+                    cel += celulas(bytes, campo.inicio, campo.inicio + 2, `${classe} pref`, `${campo.nome}: comprimento`, tocados);
+                    cel += celulas(bytes, campo.inicio + 2, campo.fim, classe, titulo, tocados, true);
                 } else {
-                    cel += celulas(bytes, campo.inicio, campo.fim, classe, `${rotulo} = ${valor}`, tocados);
+                    cel += celulas(bytes, campo.inicio, campo.fim, classe, titulo, tocados);
                 }
             }
-            cel += celulas(bytes, reg.fimDados, reg.fimRegistro, 'c-livre', 'Espaço sem uso (sobra de uma alteração)', tocados);
+            cel += celulas(bytes, reg.fimDados, reg.fimRegistro, 'c-livre', 'sem uso', tocados);
 
-            html += bloco(
-                `<b>Registro @ ${e}</b> · ID ${u.idUsuario} · ` +
-                `<span class="selo ${reg.excluido ? 'selo-excl' : 'selo-ok'}">${situacao}</span> · ` +
-                `${reg.fimRegistro - e} bytes (${e}–${reg.fimRegistro - 1}) · ${esc(encurtar(u.email, 40))}`,
-                `<div class="bytes">${cel}</div>`,
-                reg.excluido ? 'registro excluido' : 'registro',
-            );
+            const selo = reg.excluido ? '<span class="selo excl">excluído</span>' : '<span class="selo ok">válido</span>';
+            const titulo = `<b>@${e}</b> · id ${u.idUsuario} · ${selo} · ${esc(u.email)}` + (reg.excluido ? '' : botoes(u.email));
+            html += bloco(titulo, cel, reg.excluido ? 'excluido' : '');
         }
         el.innerHTML = html;
     }
 
-    // emails: Map endereco -> email, para mostrar a qual usuario cada par aponta
-    function renderHash(elDir, elCestos, hash, emails) {
+    function renderHash(elDir, elCestos, hash) {
         const { diretorio, cestos, tocadosDir, tocadosCestos } = hash;
         const { profundidade: p, ponteiros, cestos: lista } = hash.mapear();
         const H = HashExtensivel;
-        const entrada = (rotulo, conteudo) => `<div class="entrada"><div class="entrada-rotulo">${rotulo}</div><div class="bytes">${conteudo}</div></div>`;
 
-        let dir = entrada(`p global = ${p}`, celulas(diretorio, 0, 4, 'c-pglobal', `Profundidade global = ${p}`, tocadosDir));
+        let dir = bloco(`p = ${p}`, celulas(diretorio, 0, 4, 'c-pglobal', `profundidade global = ${p}`, tocadosDir));
         ponteiros.forEach((end, i) => {
             const o = 4 + 4 * i;
-            const classe = i % 2 ? 'c-ptr alt' : 'c-ptr';
-            dir += entrada(`<code>${H.binario(i, p)}</code> → cesto ${end}`, celulas(diretorio, o, o + 4, classe, `Posição ${i}: ponteiro para o cesto ${end}`, tocadosDir));
+            dir += bloco(`<code>${H.binario(i, p)}</code> → @${end}`, celulas(diretorio, o, o + 4, i % 2 ? 'c-ptr alt' : 'c-ptr', `ponteiro ${i} = ${end}`, tocadosDir));
         });
-        elDir.innerHTML = `<div class="entradas">${dir}</div>`;
+        elDir.innerHTML = `<div class="diretorio">${dir}</div>`;
 
         let html = '';
         for (const c of lista) {
             const e = c.endereco;
-            let cel = celulas(cestos, e, e + 4, 'c-plocal', `Profundidade local = ${c.profundidadeLocal}`, tocadosCestos);
-            cel += celulas(cestos, e + 4, e + 8, 'c-qtd', `Quantidade de pares = ${c.quantidade}`, tocadosCestos);
+            let cel = celulas(cestos, e, e + 4, 'c-plocal', `profundidade local = ${c.profundidadeLocal}`, tocadosCestos);
+            cel += celulas(cestos, e + 4, e + 8, 'c-qtd', `quantidade = ${c.quantidade}`, tocadosCestos);
             for (let k = 0; k < H.CAPACIDADE; k++) {
                 const o = e + H.TAM_CABECALHO_CESTO + k * H.TAM_PAR;
                 const par = c.pares[k];
                 if (par) {
-                    const email = emails.get(par.endereco) || '?';
-                    cel += celulas(cestos, o, o + 4, 'c-chave', `Par ${k}: chave = hashCode("${email}") = ${par.chave}`, tocadosCestos);
-                    cel += celulas(cestos, o + 4, o + 8, 'c-endreg', `Par ${k}: endereço no arquivo = ${par.endereco} (${email})`, tocadosCestos);
+                    cel += celulas(cestos, o, o + 4, 'c-chave', `chave = ${par.chave}`, tocadosCestos);
+                    cel += celulas(cestos, o + 4, o + 8, 'c-endreg', `endereço = ${par.endereco}`, tocadosCestos);
                 } else {
-                    cel += celulas(cestos, o, o + H.TAM_PAR, 'c-vazio', `Posição ${k} livre`, tocadosCestos);
+                    cel += celulas(cestos, o, o + H.TAM_PAR, 'c-vazio', 'livre', tocadosCestos);
                 }
             }
-            const apontam = ponteiros.flatMap((end, i) => (end === e ? [`<code>${H.binario(i, p)}</code>`] : []));
-            const pares = c.pares
-                .map(par => `<li><code>${par.chave}</code> → @${par.endereco} <span class="mudo">${esc(emails.get(par.endereco) || '')}</span></li>`)
-                .join('');
-            html += bloco(
-                `<b>Cesto @ ${e}</b> · profundidade local ${c.profundidadeLocal} · ${c.quantidade}/${H.CAPACIDADE} pares · apontado por ${apontam.join(', ')}`,
-                `<div class="bytes">${cel}</div>` + (pares ? `<ul class="pares">${pares}</ul>` : ''),
-            );
+            html += bloco(`<b>Cesto @${e}</b> · prof. local ${c.profundidadeLocal} · ${c.quantidade}/${H.CAPACIDADE}`, cel);
         }
         elCestos.innerHTML = html;
     }
