@@ -274,7 +274,7 @@ Nove dos dez respondentes concordaram que conseguiram distinguir os limites de u
 > **Sim.** Não há frameworks nem bibliotecas externas além da `ByteStream.js`, que também é JavaScript. A página abre direto no navegador, sem servidor.
 
 **4. O relatório do trabalho foi entregue no APC?**
-> **Não.** O envio pelo grupo está previsto.
+> **Sim.** O relatório do projeto foi entregue no APC em 01/12/2026 e está aguardando avaliação.
 
 **5. O trabalho está completo e funcionando sem erros de execução?**
 > **Sim, quanto à aplicação.** Foram testadas a inclusão, a busca, a alteração no lugar e com mudança de endereço, a troca de email, o bloqueio de email duplicado, a exclusão, a divisão de cestos com duplicação do diretório, a persistência ao recarregar a página e a alternância HEX/DEC. Não foram observados erros de execução.
